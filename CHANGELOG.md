@@ -43,4 +43,4 @@ project's merged pull request and release-tag history.
 - chore(deps): declare cinatra.consumes for closure-gate enrollment (#31)
 - test: add unit tests for mail-send safety logic (#29) (#32)
 - chore(deps): declare cross-extension dependency as a semver range (#33)
-- fix(send): a mail that names a sender other than the configured address is refused instead of being sent from the configured one (cinatra#7121)
+- fix(send): a mail that names a sender other than the configured address is refused instead of being sent from the configured one
