@@ -18,7 +18,8 @@ export const resendConnectorDefinition: EmailConnectorDefinition = {
   supportsOAuth: false,
   supportsApiKey: true,
   // Resend can only send from a verified domain, so freeform per-message From
-  // is unsafe — the configured fromEmail is always used. (See getStatus/send.)
+  // is unsafe — only the configured fromEmail sends, and a call that names
+  // another address is refused. (See getStatus/send.)
   supportsCustomFrom: false,
   // Instance-level credentials (RESEND_API_KEY / in-app key) — no per-user
   // connection needed, so this provider is eligible for platform/system mail.
