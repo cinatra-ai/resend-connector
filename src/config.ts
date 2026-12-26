@@ -125,7 +125,7 @@ export function getResendStatus(): {
   const hasKey = Boolean(resolveResendApiKey());
 
   if (!config.enabled) {
-    return { status: "not_connected", detail: "Disabled in /connectors/resend." };
+    return { status: "not_connected", detail: "Resend is disabled." };
   }
   if (!hasKey) {
     // Distinguish "no key at all" from "stored key won't decrypt" (fail-closed
@@ -134,12 +134,12 @@ export function getResendStatus(): {
       return {
         status: "not_connected",
         detail:
-          "Stored Resend API key could not be decrypted (was CINATRA_ENCRYPTION_KEY rotated?). Re-enter it in /connectors/resend.",
+          "Stored Resend API key could not be decrypted. Check whether CINATRA_ENCRYPTION_KEY was rotated and re-enter the API key.",
       };
     }
     return {
       status: "not_connected",
-      detail: "No Resend API key. Set RESEND_API_KEY in the instance env or paste one in /connectors/resend.",
+      detail: "No Resend API key. Set RESEND_API_KEY in the instance env.",
     };
   }
   if (!config.fromEmail) {
