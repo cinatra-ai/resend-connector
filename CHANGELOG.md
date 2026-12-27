@@ -43,4 +43,5 @@ project's merged pull request and release-tag history.
 - chore(deps): declare cinatra.consumes for closure-gate enrollment (#31)
 - test: add unit tests for mail-send safety logic (#29) (#32)
 - chore(deps): declare cross-extension dependency as a semver range (#33)
+- fix: preserve the HTTP status when Resend refuses a send
 

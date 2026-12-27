@@ -94,9 +94,13 @@ export async function sendViaResend(input: ResendSendInput): Promise<ResendSendR
   );
 
   if (error) {
-    // Resend SDK returns { name, message } on error — surface the message,
-    // never the API key.
-    throw new Error(`Resend send failed: ${error.message ?? String(error)}`);
+    const failure = new Error(`Resend send failed: ${error.message ?? String(error)}`);
+    const status = error.statusCode;
+    // Without a valid HTTP status, delivery is uncertain.
+    if (typeof status === "number" && Number.isInteger(status) && status >= 100 && status <= 599) {
+      Object.assign(failure, { status });
+    }
+    throw failure;
   }
   if (!data?.id) {
     throw new Error("Resend send returned no message id.");

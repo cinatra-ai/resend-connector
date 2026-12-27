@@ -13,13 +13,21 @@
  */
 import { describe, it, expect, beforeEach, vi } from "vitest";
 
+type SendResponse = {
+  data: { id?: string } | null;
+  error: { name: string; message: string; statusCode?: number | null } | null;
+};
+
 // `vi.mock` factories are hoisted above the module's imports, so a factory
 // that closes over a plain top-level `const` can run before that const is
 // initialized. `vi.hoisted` runs its callback as part of that same hoist
 // pass, guaranteeing `sendMock` exists by the time the factory below needs it.
 const { sendMock } = vi.hoisted(() => ({
   sendMock: vi.fn(
-    async (_message?: Record<string, unknown>, _options?: Record<string, unknown>) => ({
+    async (
+      _message?: Record<string, unknown>,
+      _options?: Record<string, unknown>,
+    ): Promise<SendResponse> => ({
       data: { id: "msg_123" },
       error: null,
     }),
@@ -162,5 +170,42 @@ describe("sendViaResend guards", () => {
       "Resend allows at most 50 recipients",
     );
     expect(sendMock).not.toHaveBeenCalled();
+  });
+
+  it("adds only the HTTP status when Resend refuses a send", async () => {
+    sendMock.mockResolvedValueOnce({
+      data: null,
+      error: { name: "validation_error", message: "Invalid address", statusCode: 422 },
+    });
+    const failure = await sendViaResend(baseInput()).catch((error) => error);
+    expect(failure).toBeInstanceOf(Error);
+    expect(failure.message).toBe("Resend send failed: Invalid address");
+    expect(failure.status).toBe(422);
+    const standardKeys = Reflect.ownKeys(new Error(failure.message));
+    expect(Reflect.ownKeys(failure).filter((key) => !standardKeys.includes(key))).toEqual(["status"]);
+  });
+
+  it.each([{ statusCode: null }, {}])("omits status for a Resend error with %j", async (fields) => {
+    sendMock.mockResolvedValueOnce({
+      data: null,
+      error: { name: "application_error", message: "Send failed", ...fields },
+    });
+    const send = sendViaResend(baseInput());
+    await expect(send).rejects.toHaveProperty("message", "Resend send failed: Send failed");
+    await expect(send).rejects.not.toHaveProperty("status");
+  });
+
+  it("passes a connection error through unchanged", async () => {
+    const failure = new Error("Connection reset");
+    sendMock.mockRejectedValueOnce(failure);
+    await expect(sendViaResend(baseInput())).rejects.toBe(failure);
+    expect(failure).not.toHaveProperty("status");
+  });
+
+  it("omits status when Resend returns no message id", async () => {
+    sendMock.mockResolvedValueOnce({ data: {}, error: null });
+    const send = sendViaResend(baseInput());
+    await expect(send).rejects.toHaveProperty("message", "Resend send returned no message id.");
+    await expect(send).rejects.not.toHaveProperty("status");
   });
 });
