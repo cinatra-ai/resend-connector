@@ -38,9 +38,15 @@ async function send(
     throw new Error("Resend connector has no sender (From) address configured.");
   }
 
-  // supportsCustomFrom is false: ignore msg.fromEmail/fromName and always send
-  // from the instance's verified configured address. Resend rejects unverified
-  // From domains anyway.
+  // supportsCustomFrom is false: every mail goes out from the instance's
+  // verified configured address. A call that names another address is refused,
+  // so no mail leaves from an address the caller did not name (cinatra#7121).
+  const requested = msg.fromEmail?.trim();
+  if (requested && requested.toLowerCase() !== config.fromEmail.toLowerCase()) {
+    throw new Error(
+      `No email was sent: Resend sends from ${config.fromEmail} only, not from ${requested}.`,
+    );
+  }
   const result = await sendViaResend({
     from: buildResendFrom(config.fromName, config.fromEmail),
     to: msg.to,
