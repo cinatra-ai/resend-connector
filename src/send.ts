@@ -32,8 +32,7 @@ export type ResendSendInput = {
 
 export type ResendSendResult = { id: string };
 
-// Memoize the client by key value — the key can change via /connectors/resend
-// at runtime, so we re-instantiate only when it actually differs.
+// Reuse the client until the resolved API key changes.
 let cachedClient: { key: string; client: Resend } | null = null;
 function getClient(apiKey: string): Resend {
   if (cachedClient && cachedClient.key === apiKey) return cachedClient.client;
@@ -46,7 +45,7 @@ export async function sendViaResend(input: ResendSendInput): Promise<ResendSendR
   const apiKey = resolveResendApiKey();
   if (!apiKey) {
     throw new Error(
-      "Resend is not configured (no API key). Set RESEND_API_KEY in the instance env or paste one in /connectors/resend.",
+      "Resend is not configured (no API key). Set RESEND_API_KEY in the instance env.",
     );
   }
 

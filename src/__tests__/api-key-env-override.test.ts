@@ -144,7 +144,7 @@ describe("resolveResendApiKey override road", () => {
     readConfigMock.mockReturnValue({});
     const status = getResendStatus();
     expect(status.status).toBe("not_connected");
-    expect(status.detail).toContain("Set RESEND_API_KEY in the instance env");
+    expect(status.detail).toBe("No Resend API key. Set RESEND_API_KEY in the instance env.");
     expect(status.detail).not.toContain("CINATRA_EXT_");
   });
 

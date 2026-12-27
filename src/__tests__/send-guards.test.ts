@@ -81,7 +81,7 @@ describe("sendViaResend guards", () => {
   it("throws when no API key is configured at all", async () => {
     envOverrides = {};
     await expect(sendViaResend(baseInput())).rejects.toThrow(
-      "Resend is not configured",
+      "Resend is not configured (no API key). Set RESEND_API_KEY in the instance env.",
     );
     expect(sendMock).not.toHaveBeenCalled();
   });

@@ -14,7 +14,7 @@ export const resendConnectorDefinition: EmailConnectorDefinition = {
   slug: "connector-resend",
   description:
     "Send transactional and platform email (password reset, verification, change-email) through Resend.",
-  settingsHref: "/connectors/resend",
+  settingsHref: "/connectors/email",
   supportsOAuth: false,
   supportsApiKey: true,
   // Resend can only send from a verified domain, so freeform per-message From
